@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Islamic Night Time Calculator | حاسبة أوقات الليل</title>
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --primary-hover: #5568d3;
+            --secondary-hover: #6a4291;
+            --text-dark: #333;
+            --text-medium: #555;
+            --text-light: #666;
+            --bg-light: #f8f9fa;
+            --border-color: #e0e0e0;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        [dir="rtl"] body {
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+        }
+
+        .container {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+            max-width: 650px;
+            width: 100%;
+            padding: 45px;
+            animation: fadeIn 0.6s ease-in-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            font-size: 32px;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: var(--text-light);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .controls button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 11px 28px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.25);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .controls button:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(102, 126, 234, 0.35);
+        }
+
+        .controls button:active {
+            transform: translateY(0);
+        }
+
+        .format-toggle {
+            background: var(--secondary-color);
+        }
+
+        .format-toggle:hover {
+            background: var(--secondary-hover);
+            box-shadow: 0 6px 18px rgba(118, 75, 162, 0.35);
+        }
+
+        .format-toggle.active {
+            background: var(--success-color);
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            color: var(--text-dark);
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-group label .icon {
+            font-size: 20px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 17px;
+            transition: all 0.3s ease;
+            background: var(--bg-light);
+            font-weight: 500;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: white;
+            box-shadow: 0 0 0 5px rgba(102, 126, 234, 0.1);
+        }
+
+        .calculate-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 19px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 25px;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.45);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .results {
+            display: none;
+            animation: slideIn 0.5s ease-in-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .result-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            border-color: var(--primary-color);
+        }
+
+        .result-card h3 {
+            color: var(--primary-color);
+            font-size: 19px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+        }
+
+        .result-card .time {
+            color: var(--text-dark);
+            font-size: 38px;
+            font-weight: 800;
+            text-align: center;
+            margin: 15px 0;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 1px;
+        }
+
+        .result-card .description {
+            color: var(--text-medium);
+            font-size: 14px;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .icon {
+            font-size: 26px;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+            border-left: 5px solid #c33;
+            font-weight: 600;
+        }
+
+        [dir="rtl"] .error {
+            border-left: none;
+            border-right: 5px solid #c33;
+        }
+
+        .error.show {
+            display: block;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .info-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 16px;
+            padding: 28px;
+            margin-top: 30px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+
+        .info-section h2 {
+            color: var(--primary-color);
+            font-size: 26px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+        }
+
+        .info-section h3 {
+            color: var(--secondary-color);
+            font-size: 20px;
+            margin-top: 28px;
+            margin-bottom: 14px;
+            font-weight: 700;
+        }
+
+        .info-section p {
+            color: var(--text-medium);
+            line-height: 2;
+            margin-bottom: 20px;
+        }
+
+        .info-section ul {
+            color: var(--text-medium);
+            line-height: 2.1;
+            margin: 20px 0;
+            padding-inline-start: 30px;
+        }
+
+        .info-section li {
+            margin-bottom: 15px;
+        }
+
+        .info-section li strong {
+            color: var(--text-dark);
+        }
+
+        .hadith-box {
+            background: white;
+            border-left: 5px solid var(--primary-color);
+            padding: 20px;
+            margin: 22px 0;
+            border-radius: 10px;
+            font-style: italic;
+            color: #444;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            line-height: 2;
+        }
+
+        [dir="rtl"] .hadith-box {
+            border-left: none;
+            border-right: 5px solid var(--primary-color);
+        }
+
+        .hadith-source {
+            display: block;
+            margin-top: 12px;
+            font-style: normal;
+            font-weight: 600;
+            color: var(--secondary-color);
+            font-size: 14px;
+        }
+
+        .hadith-auth {
+            display: inline-block;
+            background: #d4edda;
+            color: #155724;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .toggle-info {
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .toggle-info:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .toggle-info .arrow {
+            transition: transform 0.3s ease;
+            font-size: 14px;
+        }
+
+        .toggle-info.active .arrow {
+            transform: rotate(180deg);
+        }
+
+        .help-button {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        [dir="rtl"] .help-button {
+            right: auto;
+            left: 30px;
+        }
+
+        .help-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+            background: var(--primary-hover);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 35px;
+            position: relative;
+            animation: slideUp 0.3s ease-in-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #f1f1f1;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        [dir="rtl"] .modal-close {
+            right: auto;
+            left: 20px;
+        }
+
+        .modal-close:hover {
+            background: #e0e0e0;
+            transform: rotate(90deg);
+        }
+
+        .info-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+        }
+
+        .info-content.show {
+            max-height: 5000px;
+        }
+
+        .night-duration {
+            background: linear-gradient(135deg, #e0e7ff 0%, #ddd6fe 100%);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 18px;
+            text-align: center;
+            font-weight: 600;
+            color: var(--text-dark);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .night-duration .label {
+            font-size: 13px;
+            color: var(--text-medium);
+            margin-bottom: 6px;
+        }
+
+        .night-duration .duration {
+            font-size: 24px;
+            color: var(--secondary-color);
+            font-weight: 800;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 25px;
+            }
+
+            .header h1 {
+                font-size: 26px;
+            }
+
+            .result-card .time {
+                font-size: 32px;
+            }
+
+            .controls button {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+        }
+
+        /* Loading animation */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .calculating {
+            animation: pulse 1s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 id="title">Islamic Night Time Calculator</h1>
+            <p id="subtitle">Calculate midnight and the last third of the night based on Maghrib and Fajr times</p>
+        </div>
+
+        <div class="controls">
+            <button onclick="toggleLanguage()" id="langBtn">
+                <span>🌐</span>
+                <span id="langText">العربية</span>
+            </button>
+            <button class="format-toggle" onclick="toggleTimeFormat()" id="formatBtn">
+                <span>🕐</span>
+                <span id="formatText">Switch to 12-Hour</span>
+            </button>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="input-group">
+            <label for="maghrib">
+                <span class="icon">🌆</span>
+                <span id="maghribLabel">Maghrib Time (Sunset)</span>
+            </label>
+            <input type="time" id="maghrib" required>
+        </div>
+
+        <div class="input-group">
+            <label for="fajr">
+                <span class="icon">🌅</span>
+                <span id="fajrLabel">Fajr Time (Dawn)</span>
+            </label>
+            <input type="time" id="fajr" required>
+        </div>
+
+        <button class="calculate-btn" onclick="calculate()" id="calculateBtn">
+            <span>⚡</span>
+            <span id="calculateText">Calculate</span>
+        </button>
+
+        <button class="help-button" onclick="openModal()" title="Learn More">
+            ❓
+        </button>
+
+        <div class="modal" id="infoModal" onclick="closeModalOnOutside(event)">
+            <div class="modal-content">
+                <button class="modal-close" onclick="closeModal()">×</button>
+                
+                <div class="info-section">
+                <h2><span class="icon">📚</span><span id="infoTitle">Understanding Islamic Night Times</span></h2>
+                
+                <h3 id="whatIsThis">What is This Calculator?</h3>
+                <p id="whatIsThisText">This calculator helps you find two important times during the Islamic night. The night starts at Maghrib (when the sun sets) and ends at Fajr (dawn). This is different from the regular midnight at 12:00 AM.</p>
+
+                <h3 id="midnightTitle2">Islamic Midnight & Isha Prayer</h3>
+                <p id="midnightText">Islamic midnight is exactly halfway between Maghrib and Fajr. Many Islamic scholars say that the best time to pray Isha ends at this midnight. While you can pray Isha until Fajr, it's better to pray it before midnight. Praying Isha after midnight without a good reason is considered disliked (makruh) by some scholars.</p>
+
+                <div class="hadith-box" id="hadith1">
+                    "The time for Isha prayer is until midnight."
+                    <span class="hadith-source">— Prophet Muhammad ﷺ</span>
+                    <span class="hadith-auth">✓ Authentic (Sahih Muslim, Book 5, Hadith 1386)</span>
+                </div>
+
+                <h3 id="firstThirdTitle2">The First Third of the Night</h3>
+                <p id="firstThirdText">The first third of the night begins right after Isha prayer and continues until one-third of the night has passed. This is a blessed time and it is Sunnah (recommended) to pray Witr prayer during this time. The Prophet ﷺ sometimes prayed Witr early in the first third of the night. Many of the righteous predecessors (Salaf) would pray their Witr prayer in the first third before sleeping.</p>
+
+                <div class="hadith-box" id="hadith1b">
+                    "Whoever fears that he will not wake up at the end of the night, let him pray Witr at the beginning of the night. And whoever hopes to wake up at the end of the night, let him pray Witr at the end of the night, for prayer at the end of the night is witnessed (by angels), and that is better."
+                    <span class="hadith-source">— Prophet Muhammad ﷺ</span>
+                    <span class="hadith-auth">✓ Authentic (Sahih Muslim, Book 6, Hadith 1755)</span>
+                </div>
+
+                <p id="firstThirdNote">The scholars say: If you are not sure you will wake up for Tahajjud, it is better to pray Witr in the first third of the night after Isha. But if you are confident you will wake up, then delay Witr until the last third, as this is more virtuous.</p>
+
+                <h3 id="lastThirdTitle2">The Last Third of the Night</h3>
+                <p id="lastThirdText">The last third of the night is a very special time in Islam. This is when Allah comes down to the lowest heaven and calls out to His servants. He asks if anyone wants forgiveness, if anyone is making dua (supplication), or if anyone needs anything. This blessed time starts when two-thirds of the night has passed and continues until Fajr begins.</p>
+
+                <div class="hadith-box" id="hadith2">
+                    "Our Lord comes down to the lowest heaven during the last third of every night and says: 'Who is calling upon Me that I may answer him? Who is asking from Me that I may give him? Who is seeking My forgiveness that I may forgive him?'"
+                    <span class="hadith-source">— Prophet Muhammad ﷺ</span>
+                    <span class="hadith-auth">✓ Authentic (Sahih al-Bukhari 1145, Sahih Muslim 758)</span>
+                </div>
+
+                <h3 id="virtuesTitle">Why Worship at Night is Special</h3>
+                <p id="virtuesText">Praying and worshipping during the last third of the night brings many blessings:</p>
+                <ul id="virtuesList">
+                    <li><strong>Tahajjud Prayer:</strong> Night prayer is one of the most beloved acts to Allah. The Prophet ﷺ prayed it regularly.</li>
+                    <li><strong>Duas are Answered:</strong> Your prayers and requests made at this time are more likely to be accepted by Allah.</li>
+                    <li><strong>Sins are Forgiven:</strong> This is a special time to ask Allah for forgiveness and mercy.</li>
+                    <li><strong>Closeness to Allah:</strong> The quiet of the night helps you feel closer to your Creator.</li>
+                </ul>
+
+                <div class="hadith-box" id="hadith3">
+                    "The best prayer after the obligatory prayers is the night prayer (Tahajjud)."
+                    <span class="hadith-source">— Prophet Muhammad ﷺ</span>
+                    <span class="hadith-auth">✓ Authentic (Sahih Muslim, Book 6, Hadith 2585)</span>
+                </div>
+
+                <h3 id="howToUseTitle">How to Use This Calculator</h3>
+                <ul id="howToUseList">
+                    <li>Enter the time when Maghrib (sunset) prayer is in your city</li>
+                    <li>Enter the time when Fajr (dawn) prayer is in your city</li>
+                    <li>Click the "Calculate" button</li>
+                    <li>You will see two times: Islamic midnight and when the last third of night starts</li>
+                    <li>Try to pray Isha before the midnight time shown</li>
+                    <li>Set an alarm for the last third time to wake up for Tahajjud prayer and make dua</li>
+                </ul>
+
+                <p id="closingText">May Allah accept your worship and grant you the ability to wake during these blessed hours. 🤲</p>
+            </div>
+            </div>
+        </div>
+
+        <div class="results" id="results">
+            <div class="result-card">
+                <h3><span class="icon">🌙</span><span id="midnightTitle">Midnight (Nisf al-Layl)</span></h3>
+                <div class="time" id="midnightTime">--:--</div>
+                <div class="description" id="midnightDesc">The middle point of the night - End of preferred Isha time</div>
+            </div>
+
+            <div class="result-card">
+                <h3><span class="icon">🌟</span><span id="firstThirdTitle">First Third of the Night</span></h3>
+                <div class="time" id="firstThirdTime">--:--</div>
+                <div class="description" id="firstThirdDesc">Sunnah time for Witr prayer after Isha</div>
+            </div>
+
+            <div class="result-card">
+                <h3><span class="icon">⭐</span><span id="lastThirdTitle">Last Third of the Night</span></h3>
+                <div class="time" id="lastThirdTime">--:--</div>
+                <div class="description" id="lastThirdDesc">The blessed time for Tahajjud prayer and supplication</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const translations = {
+            en: {
+                title: "Islamic Night Time Calculator",
+                subtitle: "Calculate midnight and the last third of the night based on Maghrib and Fajr times",
+                maghribLabel: "Maghrib Time (Sunset)",
+                fajrLabel: "Fajr Time (Dawn)",
+                calculateText: "Calculate",
+                midnightTitle: "Midnight (Nisf al-Layl)",
+                midnightDesc: "The middle point of the night - End of preferred Isha time",
+                firstThirdTitle: "First Third of the Night",
+                firstThirdDesc: "Sunnah time for Witr prayer after Isha",
+                lastThirdTitle: "Last Third of the Night",
+                lastThirdDesc: "The blessed time for Tahajjud prayer and supplication",
+                langText: "العربية",
+                formatText12: "Switch to 12-Hour",
+                formatText24: "Switch to 24-Hour",
+                errorMsg: "Please enter valid times for both Maghrib and Fajr",
+                infoTitle: "Understanding Islamic Night Times",
+                whatIsThis: "What is This Calculator?",
+                whatIsThisText: "This calculator helps you find two important times during the Islamic night. The night starts at Maghrib (when the sun sets) and ends at Fajr (dawn). This is different from the regular midnight at 12:00 AM.",
+                midnightTitle2: "Islamic Midnight & Isha Prayer",
+                midnightText: "Islamic midnight is exactly halfway between Maghrib and Fajr. Many Islamic scholars say that the best time to pray Isha ends at this midnight. While you can pray Isha until Fajr, it's better to pray it before midnight. Praying Isha after midnight without a good reason is considered disliked (makruh) by some scholars.",
+                hadith1: '"The time for Isha prayer is until midnight."<span class="hadith-source">— Prophet Muhammad ﷺ</span><span class="hadith-auth">✓ Authentic (Sahih Muslim, Book 5, Hadith 1386)</span>',
+                firstThirdTitle2: "The First Third of the Night",
+                firstThirdText: "The first third of the night begins right after Isha prayer and continues until one-third of the night has passed. This is a blessed time and it is Sunnah (recommended) to pray Witr prayer during this time. The Prophet ﷺ sometimes prayed Witr early in the first third of the night. Many of the righteous predecessors (Salaf) would pray their Witr prayer in the first third before sleeping.",
+                hadith1b: '"Whoever fears that he will not wake up at the end of the night, let him pray Witr at the beginning of the night. And whoever hopes to wake up at the end of the night, let him pray Witr at the end of the night, for prayer at the end of the night is witnessed (by angels), and that is better."<span class="hadith-source">— Prophet Muhammad ﷺ</span><span class="hadith-auth">✓ Authentic (Sahih Muslim, Book 6, Hadith 1755)</span>',
+                firstThirdNote: "The scholars say: If you are not sure you will wake up for Tahajjud, it is better to pray Witr in the first third of the night after Isha. But if you are confident you will wake up, then delay Witr until the last third, as this is more virtuous.",
+                lastThirdTitle2: "The Last Third of the Night",
+                lastThirdText: "The last third of the night is a very special time in Islam. This is when Allah comes down to the lowest heaven and calls out to His servants. He asks if anyone wants forgiveness, if anyone is making dua (supplication), or if anyone needs anything. This blessed time starts when two-thirds of the night has passed and continues until Fajr begins.",
+                hadith2: '"Our Lord comes down to the lowest heaven during the last third of every night and says: \'Who is calling upon Me that I may answer him? Who is asking from Me that I may give him? Who is seeking My forgiveness that I may forgive him?\'"<span class="hadith-source">— Prophet Muhammad ﷺ</span><span class="hadith-auth">✓ Authentic (Sahih al-Bukhari 1145, Sahih Muslim 758)</span>',
+                virtuesTitle: "Why Worship at Night is Special",
+                virtuesText: "Praying and worshipping during the last third of the night brings many blessings:",
+                virtuesList: `<li><strong>Tahajjud Prayer:</strong> Night prayer is one of the most beloved acts to Allah. The Prophet ﷺ prayed it regularly.</li>
+                    <li><strong>Duas are Answered:</strong> Your prayers and requests made at this time are more likely to be accepted by Allah.</li>
+                    <li><strong>Sins are Forgiven:</strong> This is a special time to ask Allah for forgiveness and mercy.</li>
+                    <li><strong>Closeness to Allah:</strong> The quiet of the night helps you feel closer to your Creator.</li>`,
+                hadith3: '"The best prayer after the obligatory prayers is the night prayer (Tahajjud)."<span class="hadith-source">— Prophet Muhammad ﷺ</span><span class="hadith-auth">✓ Authentic (Sahih Muslim, Book 6, Hadith 2585)</span>',
+                howToUseTitle: "How to Use This Calculator",
+                howToUseList: `<li>Enter the time when Maghrib (sunset) prayer is in your city</li>
+                    <li>Enter the time when Fajr (dawn) prayer is in your city</li>
+                    <li>Click the "Calculate" button</li>
+                    <li>You will see two times: Islamic midnight and when the last third of night starts</li>
+                    <li>Try to pray Isha before the midnight time shown</li>
+                    <li>Set an alarm for the last third time to wake up for Tahajjud prayer and make dua</li>`,
+                closingText: "May Allah accept your worship and grant you the ability to wake during these blessed hours. 🤲",
+                dir: "ltr",
+                lang: "en"
+            },
+            ar: {
+                title: "حاسبة أوقات الليل الإسلامية",
+                subtitle: "احسب منتصف الليل والثلث الأخير من الليل بناءً على أوقات المغرب والفجر",
+                maghribLabel: "وقت المغرب (الغروب)",
+                fajrLabel: "وقت الفجر",
+                calculateText: "احسب",
+                midnightTitle: "منتصف الليل (نصف الليل)",
+                midnightDesc: "النقطة الوسطى من الليل - نهاية الوقت المفضل لصلاة العشاء",
+                firstThirdTitle: "الثلث الأول من الليل",
+                firstThirdDesc: "وقت سنة صلاة الوتر بعد العشاء",
+                lastThirdTitle: "الثلث الأخير من الليل",
+                lastThirdDesc: "الوقت المبارك لصلاة التهجد والدعاء",
+                langText: "English",
+                formatText12: "التبديل إلى 12 ساعة",
+                formatText24: "التبديل إلى 24 ساعة",
+                errorMsg: "يرجى إدخال أوقات صحيحة للمغرب والفجر",
+                infoTitle: "فهم أوقات الليل الإسلامية",
+                whatIsThis: "ما هي هذه الحاسبة؟",
+                whatIsThisText: "تساعدك هذه الحاسبة على إيجاد وقتين مهمين في الليل الإسلامي. يبدأ الليل عند المغرب (عند غروب الشمس) وينتهي عند الفجر. هذا مختلف عن منتصف الليل العادي في الساعة 12:00 صباحًا.",
+                midnightTitle2: "منتصف الليل الإسلامي وصلاة العشاء",
+                midnightText: "منتصف الليل الإسلامي هو في المنتصف تمامًا بين المغرب والفجر. يقول العديد من علماء الإسلام أن أفضل وقت لصلاة العشاء ينتهي عند هذا منتصف الليل. بينما يمكنك صلاة العشاء حتى الفجر، من الأفضل صلاتها قبل منتصف الليل. تعتبر صلاة العشاء بعد منتصف الليل بدون سبب وجيه مكروهة عند بعض العلماء.",
+                hadith1: '"وقت صلاة العشاء إلى منتصف الليل"<span class="hadith-source">— النبي محمد ﷺ</span><span class="hadith-auth">✓ حديث صحيح (صحيح مسلم، كتاب 5، حديث 1386)</span>',
+                firstThirdTitle2: "الثلث الأول من الليل",
+                firstThirdText: "يبدأ الثلث الأول من الليل مباشرة بعد صلاة العشاء ويستمر حتى يمر ثلث الليل. هذا وقت مبارك ومن السنة (المستحب) أن تصلي صلاة الوتر في هذا الوقت. كان النبي ﷺ أحيانًا يصلي الوتر مبكرًا في الثلث الأول من الليل. كان كثير من السلف الصالح يصلون صلاة الوتر في الثلث الأول قبل النوم.",
+                hadith1b: '"من خاف أن لا يقوم من آخر الليل فليوتر أوله، ومن طمع أن يقوم آخره فليوتر آخر الليل، فإن صلاة آخر الليل مشهودة (تشهدها الملائكة)، وذلك أفضل"<span class="hadith-source">— النبي محمد ﷺ</span><span class="hadith-auth">✓ حديث صحيح (صحيح مسلم، كتاب 6، حديث 1755)</span>',
+                firstThirdNote: "يقول العلماء: إذا لم تكن متأكدًا من أنك ستستيقظ لصلاة التهجد، فمن الأفضل أن تصلي الوتر في الثلث الأول من الليل بعد العشاء. ولكن إذا كنت واثقًا من أنك ستستيقظ، فأخر الوتر حتى الثلث الأخير، لأن هذا أفضل.",
+                lastThirdTitle2: "الثلث الأخير من الليل",
+                lastThirdText: "الثلث الأخير من الليل وقت مميز جدًا في الإسلام. في هذا الوقت ينزل الله إلى السماء الدنيا وينادي على عباده. يسأل إن كان هناك من يريد المغفرة، أو من يدعو، أو من يحتاج لشيء. يبدأ هذا الوقت المبارك عندما يمر ثلثا الليل ويستمر حتى يبدأ الفجر.",
+                hadith2: '"ينزل ربنا تبارك وتعالى كل ليلة إلى السماء الدنيا حين يبقى ثلث الليل الآخر فيقول: من يدعوني فأستجيب له، من يسألني فأعطيه، من يستغفرني فأغفر له"<span class="hadith-source">— النبي محمد ﷺ</span><span class="hadith-auth">✓ حديث صحيح (صحيح البخاري 1145، صحيح مسلم 758)</span>',
+                virtuesTitle: "لماذا العبادة في الليل مميزة",
+                virtuesText: "الصلاة والعبادة في الثلث الأخير من الليل تجلب بركات كثيرة:",
+                virtuesList: `<li><strong>صلاة التهجد:</strong> صلاة الليل من أحب الأعمال إلى الله. كان النبي ﷺ يصليها بانتظام.</li>
+                    <li><strong>استجابة الدعاء:</strong> دعاؤك وطلباتك في هذا الوقت أكثر احتمالاً للقبول من الله.</li>
+                    <li><strong>مغفرة الذنوب:</strong> هذا وقت خاص لطلب المغفرة والرحمة من الله.</li>
+                    <li><strong>القرب من الله:</strong> هدوء الليل يساعدك على الشعور بالقرب من خالقك.</li>`,
+                hadith3: '"أفضل الصلاة بعد الفريضة صلاة الليل (التهجد)"<span class="hadith-source">— النبي محمد ﷺ</span><span class="hadith-auth">✓ حديث صحيح (صحيح مسلم، كتاب 6، حديث 2585)</span>',
+                howToUseTitle: "كيفية استخدام هذه الحاسبة",
+                howToUseList: `<li>أدخل وقت صلاة المغرب (الغروب) في مدينتك</li>
+                    <li>أدخل وقت صلاة الفجر في مدينتك</li>
+                    <li>اضغط على زر "احسب"</li>
+                    <li>سترى وقتين: منتصف الليل الإسلامي ومتى يبدأ الثلث الأخير من الليل</li>
+                    <li>حاول أن تصلي العشاء قبل وقت منتصف الليل المعروض</li>
+                    <li>اضبط منبهًا لوقت الثلث الأخير للاستيقاظ لصلاة التهجد والدعاء</li>`,
+                closingText: "تقبل الله عبادتك ومنحك القدرة على الاستيقاظ في هذه الساعات المباركة. 🤲",
+                dir: "rtl",
+                lang: "ar"
+            }
+        };
+
+        let currentLang = 'en';
+        let is12Hour = false;
+
+        function openModal() {
+            document.getElementById('infoModal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('infoModal').classList.remove('show');
+            document.body.style.overflow = 'auto';
+        }
+
+        function closeModalOnOutside(event) {
+            if (event.target.id === 'infoModal') {
+                closeModal();
+            }
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            updateLanguage();
+        }
+
+        function toggleTimeFormat() {
+            is12Hour = !is12Hour;
+            updateLanguage();
+            
+            // Recalculate if results are shown
+            if (document.getElementById('results').classList.contains('show')) {
+                calculate();
+            }
+        }
+
+        function updateLanguage() {
+            const t = translations[currentLang];
+            
+            document.documentElement.setAttribute('dir', t.dir);
+            document.documentElement.setAttribute('lang', t.lang);
+            
+            document.getElementById('title').textContent = t.title;
+            document.getElementById('subtitle').textContent = t.subtitle;
+            document.getElementById('maghribLabel').textContent = t.maghribLabel;
+            document.getElementById('fajrLabel').textContent = t.fajrLabel;
+            document.getElementById('calculateText').textContent = t.calculateText;
+            document.getElementById('midnightTitle').textContent = t.midnightTitle;
+            document.getElementById('midnightDesc').textContent = t.midnightDesc;
+            document.getElementById('firstThirdTitle').textContent = t.firstThirdTitle;
+            document.getElementById('firstThirdDesc').textContent = t.firstThirdDesc;
+            document.getElementById('lastThirdTitle').textContent = t.lastThirdTitle;
+            document.getElementById('lastThirdDesc').textContent = t.lastThirdDesc;
+            document.getElementById('langText').textContent = t.langText;
+            document.getElementById('formatText').textContent = is12Hour ? t.formatText24 : t.formatText12;
+            
+            // Info section translations
+            document.getElementById('infoTitle').textContent = t.infoTitle;
+            document.getElementById('whatIsThis').textContent = t.whatIsThis;
+            document.getElementById('whatIsThisText').textContent = t.whatIsThisText;
+            document.getElementById('midnightTitle2').textContent = t.midnightTitle2;
+            document.getElementById('midnightText').textContent = t.midnightText;
+            document.getElementById('hadith1').innerHTML = t.hadith1;
+            document.getElementById('firstThirdTitle2').textContent = t.firstThirdTitle2;
+            document.getElementById('firstThirdText').textContent = t.firstThirdText;
+            document.getElementById('hadith1b').innerHTML = t.hadith1b;
+            document.getElementById('firstThirdNote').textContent = t.firstThirdNote;
+            document.getElementById('lastThirdTitle2').textContent = t.lastThirdTitle2;
+            document.getElementById('lastThirdText').textContent = t.lastThirdText;
+            document.getElementById('hadith2').innerHTML = t.hadith2;
+            document.getElementById('virtuesTitle').textContent = t.virtuesTitle;
+            document.getElementById('virtuesText').textContent = t.virtuesText;
+            document.getElementById('virtuesList').innerHTML = t.virtuesList;
+            document.getElementById('hadith3').innerHTML = t.hadith3;
+            document.getElementById('howToUseTitle').textContent = t.howToUseTitle;
+            document.getElementById('howToUseList').innerHTML = t.howToUseList;
+            document.getElementById('closingText').textContent = t.closingText;
+        }
+
+        function timeToMinutes(timeStr) {
+            const [hours, minutes] = timeStr.split(':').map(Number);
+            return hours * 60 + minutes;
+        }
+
+        function minutesToTime(minutes) {
+            const hours24 = Math.floor(minutes / 60) % 24;
+            const mins = Math.floor(minutes % 60);
+            
+            if (is12Hour) {
+                const period = hours24 >= 12 ? 'PM' : 'AM';
+                const periodAr = hours24 >= 12 ? 'مساءً' : 'صباحًا';
+                const hours12 = hours24 % 12 || 12;
+                const displayPeriod = currentLang === 'ar' ? periodAr : period;
+                return `${String(hours12).padStart(2, '0')}:${String(mins).padStart(2, '0')} ${displayPeriod}`;
+            } else {
+                return `${String(hours24).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+            }
+        }
+
+        function formatDuration(minutes) {
+            const hours = Math.floor(minutes / 60);
+            const mins = Math.floor(minutes % 60);
+            return `${hours}h ${mins}m`;
+        }
+
+        function calculate() {
+            const maghribInput = document.getElementById('maghrib').value;
+            const fajrInput = document.getElementById('fajr').value;
+            const errorDiv = document.getElementById('error');
+            const resultsDiv = document.getElementById('results');
+
+            errorDiv.classList.remove('show');
+            resultsDiv.classList.remove('show');
+
+            if (!maghribInput || !fajrInput) {
+                errorDiv.textContent = translations[currentLang].errorMsg;
+                errorDiv.classList.add('show');
+                return;
+            }
+
+            let maghribMinutes = timeToMinutes(maghribInput);
+            let fajrMinutes = timeToMinutes(fajrInput);
+
+            // If Fajr is less than Maghrib, it means Fajr is the next day
+            if (fajrMinutes <= maghribMinutes) {
+                fajrMinutes += 24 * 60; // Add 24 hours
+            }
+
+            // Calculate the night duration (shorter duration)
+            const nightDuration = fajrMinutes - maghribMinutes;
+
+            // Calculate midnight (halfway point)
+            const midnightMinutes = maghribMinutes + (nightDuration / 2);
+
+            // Calculate first third of night (1/3 of the way through)
+            const firstThirdMinutes = maghribMinutes + (nightDuration / 3);
+
+            // Calculate last third of night (2/3 of the way through)
+            const lastThirdMinutes = maghribMinutes + (nightDuration * 2 / 3);
+
+            // Display results
+            document.getElementById('midnightTime').textContent = minutesToTime(midnightMinutes);
+            document.getElementById('firstThirdTime').textContent = minutesToTime(firstThirdMinutes);
+            document.getElementById('lastThirdTime').textContent = minutesToTime(lastThirdMinutes);
+            
+            resultsDiv.classList.add('show');
+        }
+
+        // Allow Enter key to calculate
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculate();
+            }
+        });
+    </script>
+</body>
+</html>
